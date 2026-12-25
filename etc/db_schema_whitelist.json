@@ -1,0 +1,87 @@
+{
+    "kramkit_catalog_permission_rule": {
+        "column": {
+            "rule_id": true,
+            "version": true,
+            "name": true,
+            "status": true,
+            "priority": true,
+            "definition": true,
+            "external_id": true
+        },
+        "constraint": {
+            "KRAMKIT_CATALOG_PERMISSION_RULE_EXTERNAL_ID": true,
+            "PRIMARY": true
+        }
+    },
+    "kramkit_catalog_permission_history": {
+        "column": {
+            "history_id": true,
+            "rule_id": true,
+            "event": true,
+            "actor": true,
+            "version": true,
+            "name": true,
+            "snapshot": true,
+            "created_at": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "kramkit_catalog_permission_member": {
+        "column": {
+            "website_id": true,
+            "customer_id": true,
+            "company": true,
+            "role": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "kramkit_catalog_permission_check": {
+        "column": {
+            "check_id": true,
+            "store_id": true,
+            "group_id": true,
+            "customer_id": true,
+            "sku": true,
+            "expected": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "kramkit_catalog_permission_index": {
+        "column": {
+            "rule_id": true,
+            "store_id": true,
+            "version": true,
+            "epoch": true,
+            "targets": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "kramkit_catalog_permission_state": {
+        "column": {
+            "scope_id": true,
+            "epoch": true,
+            "boundary": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "kramkit_catalog_permission_refresh": {
+        "column": {
+            "refresh_id": true,
+            "stores": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    }
+}

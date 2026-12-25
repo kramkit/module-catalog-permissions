@@ -1,0 +1,169 @@
+<?php
+
+/** @var \KramKit\CatalogPermissions\Block\Adminhtml\RuleList $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$rules = $block->rules();
+$canManage = $block->canManage();
+$statuses = $block->statuses();
+$targets = $block->targets();
+$actions = $block->actions();
+?>
+<div class="kcp-workspace">
+    <div class="kcp-toolbar">
+        <a class="action-secondary" href="<?= $escaper->escapeUrl($block->ruleUrl('preview')) ?>">
+            <?= $escaper->escapeHtml(__('Simulator')) ?>
+        </a>
+        <?php if ($canManage): ?>
+            <?php foreach ([
+                'history' => __('History'),
+                'tests' => __('Test Cases'),
+                'members' => __('Company Memberships'),
+                'csv' => __('Export CSV'),
+            ] as $action => $label): ?>
+                <a class="action-secondary" href="<?= $escaper->escapeUrl($block->ruleUrl($action)) ?>">
+                    <?= $escaper->escapeHtml($label) ?>
+                </a>
+            <?php endforeach; ?>
+            <a class="action-primary" href="<?= $escaper->escapeUrl($block->ruleUrl('edit')) ?>">
+                <?= $escaper->escapeHtml(__('Add New Rule')) ?>
+            </a>
+        <?php endif; ?>
+    </div>
+    <?php if ($canManage): ?>
+        <div class="kcp-toolbar">
+            <details class="kcp-details">
+                <summary><?= $escaper->escapeHtml(__('Rule Templates')) ?></summary>
+                <ul>
+                    <?php foreach ($block->templates() as $code => $template): ?>
+                        <li>
+                            <a href="<?= $escaper->escapeUrl($block->ruleUrl('edit', ['template' => $code])) ?>">
+                                <?= $escaper->escapeHtml($template['name']) ?>
+                            </a>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </details>
+            <details class="kcp-details">
+                <summary><?= $escaper->escapeHtml(__('Import CSV')) ?></summary>
+                <form method="post" enctype="multipart/form-data"
+                      action="<?= $escaper->escapeUrl($block->ruleUrl('csv')) ?>">
+                    <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+                    <label for="kcp-import-csv"><?= $escaper->escapeHtml(__('Rule CSV File')) ?></label>
+                    <input id="kcp-import-csv" type="file" name="rules_csv" accept=".csv,text/csv" required>
+                    <p class="kcp-hint">
+                        <?= $escaper->escapeHtml(__('The CSV applies its statuses as supplied. Active rules can change storefront access immediately.')) ?>
+                    </p>
+                    <button type="submit" class="action-secondary"><?= $escaper->escapeHtml(__('Import Rules')) ?></button>
+                </form>
+            </details>
+        </div>
+    <?php endif; ?>
+    <p class="kcp-hint">
+        <?= $escaper->escapeHtml(
+            __('The first matching active rule wins. Magento checks lower priority numbers first, then lower rule IDs.')
+        ) ?>
+    </p>
+    <?php if ($canManage && $rules): ?>
+        <form id="kcp-bulk" class="kcp-toolbar" method="post"
+              action="<?= $escaper->escapeUrl($block->ruleUrl('bulk')) ?>">
+            <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+            <label for="kcp-bulk-status"><?= $escaper->escapeHtml(__('Change Selected Rules To')) ?></label>
+            <select id="kcp-bulk-status" class="admin__control-select" name="status" required>
+                <option value=""><?= $escaper->escapeHtml(__('Choose Status')) ?></option>
+                <?php foreach ($statuses as $value => $label): ?>
+                    <option value="<?= $escaper->escapeHtmlAttr($value) ?>"><?= $escaper->escapeHtml($label) ?></option>
+                <?php endforeach; ?>
+            </select>
+            <button type="submit" class="action-secondary"><?= $escaper->escapeHtml(__('Apply Status')) ?></button>
+        </form>
+    <?php endif; ?>
+    <div class="kcp-table-wrap">
+        <table class="data-grid">
+            <thead>
+            <tr>
+                <?php if ($canManage): ?>
+                    <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Select')) ?></th>
+                <?php endif; ?>
+                <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Rule')) ?></th>
+                <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Status')) ?></th>
+                <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Priority')) ?></th>
+                <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Store Views')) ?></th>
+                <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Customer Groups')) ?></th>
+                <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Products')) ?></th>
+                <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Action')) ?></th>
+                <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Manage')) ?></th>
+            </tr>
+            </thead>
+            <tbody>
+            <?php if (!$rules): ?>
+                <tr class="data-grid-tr-no-data">
+                    <td colspan="<?= $canManage ? 9 : 8 ?>"><?= $escaper->escapeHtml(__('No catalog permission rules yet.')) ?></td>
+                </tr>
+            <?php endif; ?>
+            <?php foreach ($rules as $rule): ?>
+                <?php
+                $id = (int)$rule['rule_id'];
+                $status = (string)$rule['status'];
+                $stores = array_map($block->storeLabel(...), $rule['store_ids']);
+                $selection = $rule['target'] === 'categories' ? $rule['category_ids'] : $rule['skus'];
+                $groups = array_map($block->groupLabel(...), $rule['group_ids']);
+                ?>
+                <tr>
+                    <?php if ($canManage): ?>
+                        <td>
+                            <input type="checkbox" class="admin__control-checkbox" form="kcp-bulk"
+                                   id="kcp-bulk-<?= $escaper->escapeHtmlAttr($id) ?>"
+                                   name="versions[<?= $escaper->escapeHtmlAttr($id) ?>]"
+                                   value="<?= $escaper->escapeHtmlAttr($rule['version']) ?>">
+                            <label for="kcp-bulk-<?= $escaper->escapeHtmlAttr($id) ?>"
+                                   class="admin__field-label">
+                                <span class="kcp-visually-hidden"><?= $escaper->escapeHtml(__('Select rule %1', $rule['name'])) ?></span>
+                            </label>
+                        </td>
+                    <?php endif; ?>
+                    <td>
+                        <strong><?= $escaper->escapeHtml($rule['name']) ?></strong>
+                        <span class="kcp-rule-id"><?= $escaper->escapeHtml(__('#%1', $id)) ?></span>
+                    </td>
+                    <td>
+                        <span class="kcp-status kcp-status-<?= $escaper->escapeHtmlAttr($status) ?>">
+                            <?= $escaper->escapeHtml($statuses[$status] ?? $status) ?>
+                        </span>
+                    </td>
+                    <td><?= $escaper->escapeHtml($rule['priority']) ?></td>
+                    <td><?= $escaper->escapeHtml($stores ? implode(', ', $stores) : __('All Store Views')) ?></td>
+                    <td>
+                        <?= $escaper->escapeHtml($groups ? implode(', ', $groups) : __('All Customer Groups')) ?>
+                        <?php if (!empty($rule['customer_ids']) || !empty($rule['companies'])
+                            || !empty($rule['roles']) || !empty($rule['customer_conditions'])): ?>
+                            <span class="kcp-rule-id"><?= $escaper->escapeHtml(__('Additional audience filters')) ?></span>
+                        <?php endif; ?>
+                    </td>
+                    <td>
+                        <?= $escaper->escapeHtml($targets[$rule['target']] ?? $rule['target']) ?>
+                        <?php if ($selection): ?>
+                            <span class="kcp-rule-id">
+                                <?= $escaper->escapeHtml(implode(', ', array_slice($selection, 0, 3))) ?>
+                                <?php if (count($selection) > 3): ?>
+                                    <?= $escaper->escapeHtml(__('and %1 more', count($selection) - 3)) ?>
+                                <?php endif; ?>
+                            </span>
+                        <?php endif; ?>
+                    </td>
+                    <td><?= $escaper->escapeHtml($actions[$rule['action']] ?? $rule['action']) ?></td>
+                    <td class="kcp-row-actions">
+                        <a href="<?= $escaper->escapeUrl($block->ruleUrl('edit', ['id' => $id])) ?>">
+                            <?= $escaper->escapeHtml($canManage ? __('Edit') : __('View')) ?>
+                        </a>
+                        <?php if ($canManage): ?>
+                            <a href="<?= $escaper->escapeUrl($block->ruleUrl('edit', ['id' => $id, 'copy' => 1])) ?>">
+                                <?= $escaper->escapeHtml(__('Copy as Draft')) ?>
+                            </a>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>

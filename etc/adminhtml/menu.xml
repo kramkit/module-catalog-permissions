@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="KramKit_CatalogPermissions::view" title="Catalog Permissions" translate="title"
+             module="KramKit_CatalogPermissions" parent="Magento_Catalog::catalog" sortOrder="30"
+             action="kramkitcatalogpermissions/rule/index" resource="KramKit_CatalogPermissions::view"/>
+    </menu>
+</config>

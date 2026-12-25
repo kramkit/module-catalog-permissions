@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="kramkit_catalog_permissions_assets"/>
+    <body>
+        <referenceContainer name="content">
+            <block class="KramKit\CatalogPermissions\Block\Adminhtml\Editor"
+                   name="kramkit.catalog.permissions.editor" template="KramKit_CatalogPermissions::rule/editor.phtml">
+                <arguments>
+                    <argument name="category_options" xsi:type="object">KramKit\CatalogPermissions\Block\Adminhtml\CategoryOptions</argument>
+                </arguments>
+                <block class="KramKit\CatalogPermissions\Block\Adminhtml\Workspace"
+                       name="kramkit.catalog.permissions.editor.preview" as="preview"
+                       template="KramKit_CatalogPermissions::rule/preview.phtml">
+                    <arguments>
+                        <argument name="embedded" xsi:type="boolean">true</argument>
+                    </arguments>
+                </block>
+                <block class="Magento\Backend\Block\Template"
+                       name="kramkit.catalog.permissions.editor.conditions" as="conditions"
+                       template="KramKit_CatalogPermissions::rule/conditions.phtml">
+                    <arguments>
+                        <argument name="field" xsi:type="string">conditions</argument>
+                        <argument name="options" xsi:type="object">KramKit\CatalogPermissions\Block\Adminhtml\ConditionOptions</argument>
+                    </arguments>
+                </block>
+                <block class="Magento\Backend\Block\Template"
+                       name="kramkit.catalog.permissions.editor.customer.conditions" as="customer_conditions"
+                       template="KramKit_CatalogPermissions::rule/conditions.phtml">
+                    <arguments>
+                        <argument name="field" xsi:type="string">customer_conditions</argument>
+                        <argument name="options" xsi:type="object">KramKit\CatalogPermissions\Block\Adminhtml\ConditionOptions</argument>
+                    </arguments>
+                </block>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

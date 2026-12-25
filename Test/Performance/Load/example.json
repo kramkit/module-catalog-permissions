@@ -1,0 +1,13 @@
+{
+  "origin": "http://127.0.0.1:19265",
+  "store": "luma",
+  "skus": ["kk-fixture-trail-amber-narrow", "kk-fixture-trail-blue-narrow", "kk-fixture-trail-coral-narrow", "kk-fixture-trail-amber-wide"],
+  "product": "/kramkit-trail-amber-narrow.html",
+  "hidden": "/kramkit-trail-blue-narrow.html",
+  "category": "/gear.html?product_list_dir=desc&product_list_limit=12",
+  "search": "/catalogsearch/result/?q=Trail&product_list_limit=12",
+  "price_marker": "data-price-amount=",
+  "notice": "Sign in for your trade price",
+  "rules": 500,
+  "groups": 50
+}

@@ -1,0 +1,348 @@
+<?php
+
+/** @var \KramKit\CatalogPermissions\Block\Adminhtml\Editor $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$canManage = $block->canManage();
+$id = (int)$block->value('rule_id');
+$storeIds = $block->selectedIds('store_ids');
+$groupIds = $block->selectedIds('group_ids');
+$storeOptions = $block->storeOptions();
+$groupOptions = $block->groupOptions();
+foreach ($storeIds as $storeId) {
+    $storeOptions[$storeId] ??= $block->storeLabel($storeId);
+}
+foreach ($groupIds as $groupId) {
+    $groupOptions[$groupId] ??= $block->groupLabel($groupId);
+}
+$editorInit = [
+    'KramKit_CatalogPermissions/js/editor' => [
+        'activeTitle' => (string)__('Save Active Rule'),
+        'activeMessage' => $escaper->escapeHtml(
+            __('Saving an active rule can change storefront access immediately. Save this rule?')
+        ),
+    ],
+];
+?>
+<div class="kcp-workspace">
+    <form id="kcp-editor" method="post" action="<?= $escaper->escapeUrl($block->ruleUrl('save')) ?>"
+          data-mage-init="<?= $escaper->escapeHtmlAttr(json_encode($editorInit, JSON_THROW_ON_ERROR)) ?>">
+        <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+        <input type="hidden" name="rule[rule_id]" value="<?= $escaper->escapeHtmlAttr($block->value('rule_id')) ?>">
+        <input type="hidden" name="rule[version]" value="<?= $escaper->escapeHtmlAttr($block->value('version')) ?>">
+        <div class="kcp-toolbar">
+            <a class="action-secondary" href="<?= $escaper->escapeUrl($block->ruleUrl()) ?>">
+                <?= $escaper->escapeHtml(__('Back to Rules')) ?>
+            </a>
+            <?php if ($canManage && $id > 0): ?>
+                <?php if ($block->getData('save_failed')): ?>
+                    <a class="action-secondary"
+                       href="<?= $escaper->escapeUrl($block->ruleUrl('edit', ['id' => $id])) ?>">
+                        <?= $escaper->escapeHtml(__('Reload Saved Rule')) ?>
+                    </a>
+                <?php endif; ?>
+                <a class="action-secondary"
+                   href="<?= $escaper->escapeUrl($block->ruleUrl('edit', ['id' => $id, 'copy' => 1])) ?>">
+                    <?= $escaper->escapeHtml(__('Copy as Draft')) ?>
+                </a>
+            <?php endif; ?>
+            <?php if ($canManage): ?>
+                <button type="submit" class="action-primary" data-role="save-rule">
+                    <?= $escaper->escapeHtml(__('Save Rule')) ?>
+                </button>
+            <?php endif; ?>
+        </div>
+
+        <fieldset class="admin__fieldset kcp-section" <?= $canManage ? '' : 'disabled' ?>>
+            <legend class="admin__legend"><span><?= $escaper->escapeHtml(__('Rule Details')) ?></span></legend>
+            <div class="kcp-fields">
+                <div class="admin__field kcp-wide">
+                    <label for="kcp-name" class="admin__field-label"><?= $escaper->escapeHtml(__('Name')) ?></label>
+                    <input id="kcp-name" class="admin__control-text" name="rule[name]" required maxlength="150"
+                           value="<?= $escaper->escapeHtmlAttr($block->value('name')) ?>">
+                </div>
+                <div class="admin__field kcp-wide">
+                    <label for="kcp-external-id" class="admin__field-label">
+                        <?= $escaper->escapeHtml(__('External ID')) ?>
+                    </label>
+                    <input id="kcp-external-id" class="admin__control-text" name="rule[external_id]" maxlength="96"
+                           pattern="[A-Za-z0-9_.:\\-]{1,96}" aria-describedby="kcp-external-id-hint"
+                           value="<?= $escaper->escapeHtmlAttr($block->value('external_id')) ?>">
+                    <p id="kcp-external-id-hint" class="kcp-hint">
+                        <?= $escaper->escapeHtml(__('Optional stable ID for matching this rule in later CSV imports.')) ?>
+                    </p>
+                </div>
+                <div class="admin__field">
+                    <label for="kcp-status" class="admin__field-label"><?= $escaper->escapeHtml(__('Status')) ?></label>
+                    <select id="kcp-status" class="admin__control-select" name="rule[status]"
+                            aria-describedby="kcp-status-hint">
+                        <?php foreach ($block->statuses() as $value => $label): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr($value) ?>"
+                                <?= $block->value('status') === $value ? 'selected' : '' ?>>
+                                <?= $escaper->escapeHtml($label) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <p id="kcp-status-hint" class="kcp-hint">
+                        <?= $escaper->escapeHtml(__('Only active rules apply to storefront requests.')) ?>
+                    </p>
+                </div>
+                <div class="admin__field">
+                    <label for="kcp-priority" class="admin__field-label">
+                        <?= $escaper->escapeHtml(__('Priority')) ?>
+                    </label>
+                    <input id="kcp-priority" class="admin__control-text" name="rule[priority]" type="number"
+                           min="0" max="99999" step="1" required aria-describedby="kcp-priority-hint"
+                           value="<?= $escaper->escapeHtmlAttr($block->value('priority')) ?>">
+                    <p id="kcp-priority-hint" class="kcp-hint">
+                        <?= $escaper->escapeHtml(__('Lower numbers run first. Lower rule IDs break ties.')) ?>
+                    </p>
+                </div>
+                <?php foreach (['starts_at' => __('Starts (UTC)'), 'ends_at' => __('Ends (UTC)')] as $field => $label): ?>
+                    <div class="admin__field">
+                        <label for="kcp-<?= $escaper->escapeHtmlAttr($field) ?>" class="admin__field-label">
+                            <?= $escaper->escapeHtml($label) ?>
+                        </label>
+                        <input id="kcp-<?= $escaper->escapeHtmlAttr($field) ?>" type="datetime-local"
+                               class="admin__control-text" name="rule[<?= $escaper->escapeHtmlAttr($field) ?>]"
+                               aria-describedby="kcp-schedule-hint"
+                               value="<?= $escaper->escapeHtmlAttr($block->scheduleValue($field)) ?>">
+                    </div>
+                <?php endforeach; ?>
+                <p id="kcp-schedule-hint" class="kcp-hint kcp-wide">
+                    <?= $escaper->escapeHtml(__('Enter UTC times. Each empty date leaves that end of the schedule open.')) ?>
+                </p>
+            </div>
+        </fieldset>
+
+        <fieldset class="admin__fieldset kcp-section" <?= $canManage ? '' : 'disabled' ?>>
+            <legend class="admin__legend">
+                <span><?= $escaper->escapeHtml(__('Store Views and Customers')) ?></span>
+            </legend>
+            <div class="kcp-fields">
+                <div class="admin__field">
+                    <label for="kcp-stores" class="admin__field-label">
+                        <?= $escaper->escapeHtml(__('Store Views')) ?>
+                    </label>
+                    <select id="kcp-stores" class="admin__control-multiselect" name="rule[store_ids][]"
+                            multiple size="5" aria-describedby="kcp-stores-hint">
+                        <?php foreach ($storeOptions as $value => $label): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr($value) ?>"
+                                <?= in_array((int)$value, $storeIds, true) ? 'selected' : '' ?>>
+                                <?= $escaper->escapeHtml($label) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <p id="kcp-stores-hint" class="kcp-hint">
+                        <?= $escaper->escapeHtml(__('Leave empty to apply to all store views.')) ?>
+                    </p>
+                </div>
+                <div class="admin__field">
+                    <label for="kcp-groups" class="admin__field-label">
+                        <?= $escaper->escapeHtml(__('Customer Groups')) ?>
+                    </label>
+                    <select id="kcp-groups" class="admin__control-multiselect" name="rule[group_ids][]"
+                            multiple size="5" aria-describedby="kcp-groups-hint">
+                        <?php foreach ($groupOptions as $value => $label): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr($value) ?>"
+                                <?= in_array((int)$value, $groupIds, true) ? 'selected' : '' ?>>
+                                <?= $escaper->escapeHtml($label) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <p id="kcp-groups-hint" class="kcp-hint">
+                        <?= $escaper->escapeHtml(
+                            __('Leave empty to apply to all customer groups, including guests.')
+                        ) ?>
+                    </p>
+                </div>
+                <?php foreach ([
+                    'customer_ids' => [__('Customer IDs'), __('Enter Magento customer IDs separated by commas.')],
+                    'companies' => [__('Company Codes'), __('Enter company membership codes separated by commas.')],
+                    'roles' => [__('Company Role Codes'), __('Enter company role codes separated by commas.')],
+                ] as $field => [$label, $hint]): ?>
+                    <div class="admin__field">
+                        <label for="kcp-<?= $escaper->escapeHtmlAttr($field) ?>" class="admin__field-label">
+                            <?= $escaper->escapeHtml($label) ?>
+                        </label>
+                        <input id="kcp-<?= $escaper->escapeHtmlAttr($field) ?>"
+                               class="admin__control-text" name="rule[<?= $escaper->escapeHtmlAttr($field) ?>]"
+                               aria-describedby="kcp-<?= $escaper->escapeHtmlAttr($field) ?>-hint"
+                               value="<?= $escaper->escapeHtmlAttr($block->value($field, ', ')) ?>">
+                        <p id="kcp-<?= $escaper->escapeHtmlAttr($field) ?>-hint" class="kcp-hint">
+                            <?= $escaper->escapeHtml($hint) ?>
+                        </p>
+                    </div>
+                <?php endforeach; ?>
+                <p class="kcp-hint kcp-wide">
+                    <?= $escaper->escapeHtml(__('A buyer must match each audience field you fill in.')) ?>
+                </p>
+            </div>
+        </fieldset>
+
+        <fieldset class="admin__fieldset kcp-section" <?= $canManage ? '' : 'disabled' ?>>
+            <legend class="admin__legend">
+                <span><?= $escaper->escapeHtml(__('Products and Action')) ?></span>
+            </legend>
+            <div class="kcp-fields">
+                <div class="admin__field">
+                    <label for="kcp-target" class="admin__field-label"><?= $escaper->escapeHtml(__('Products')) ?></label>
+                    <select id="kcp-target" class="admin__control-select" name="rule[target]">
+                        <?php foreach ($block->targets() as $value => $label): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr($value) ?>"
+                                <?= $block->value('target') === $value ? 'selected' : '' ?>>
+                                <?= $escaper->escapeHtml($label) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="admin__field">
+                    <label for="kcp-action" class="admin__field-label"><?= $escaper->escapeHtml(__('Action')) ?></label>
+                    <select id="kcp-action" class="admin__control-select" name="rule[action]"
+                            aria-describedby="kcp-action-hint">
+                        <?php foreach ($block->actions() as $value => $label): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr($value) ?>"
+                                <?= $block->value('action') === $value ? 'selected' : '' ?>>
+                                <?= $escaper->escapeHtml($label) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                    <p id="kcp-action-hint" class="kcp-hint">
+                        <?= $escaper->escapeHtml(__('The first matching rule wins. A category-wide Hide Product rule also hides its categories and their descendants.')) ?>
+                    </p>
+                </div>
+                <div class="admin__field kcp-wide" data-product-target="categories">
+                    <?php $categories = $block->getData('category_options')->labels(); ?>
+                    <?php if ($canManage && $categories): ?>
+                        <div class="kcp-picker" hidden>
+                            <label for="kcp-picker" class="admin__field-label">
+                                <?= $escaper->escapeHtml(__('Choose a Category')) ?>
+                            </label>
+                            <select id="kcp-picker" class="admin__control-select">
+                                <?php foreach (array_slice($categories, 0, 500, true) as $categoryId => $path): ?>
+                                    <option value="<?= $escaper->escapeHtmlAttr($categoryId) ?>">
+                                        <?= $escaper->escapeHtml($path) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                            <button type="button" class="action-secondary" data-role="add-category">
+                                <?= $escaper->escapeHtml(__('Add Category')) ?>
+                            </button>
+                            <?php if (count($categories) > 500): ?>
+                                <p class="kcp-hint">
+                                    <?= $escaper->escapeHtml(__('First 500 categories shown. Enter other IDs below.')) ?>
+                                </p>
+                            <?php endif; ?>
+                        </div>
+                    <?php endif; ?>
+                    <label for="kcp-categories" class="admin__field-label">
+                        <?= $escaper->escapeHtml(__('Category IDs')) ?>
+                    </label>
+                    <input id="kcp-categories" class="admin__control-text" name="rule[category_ids]"
+                           value="<?= $escaper->escapeHtmlAttr($block->value('category_ids', ', ')) ?>"
+                           aria-describedby="kcp-categories-hint">
+                    <p id="kcp-categories-hint" class="kcp-hint">
+                        <?= $escaper->escapeHtml(__('Separate IDs with commas. Child categories are included.')) ?>
+                    </p>
+                </div>
+                <div class="admin__field kcp-wide" data-product-target="skus">
+                    <label for="kcp-skus" class="admin__field-label">
+                        <?= $escaper->escapeHtml(__('Product SKUs')) ?>
+                    </label>
+                    <textarea id="kcp-skus" class="admin__control-textarea" name="rule[skus]" rows="5"
+                              aria-describedby="kcp-skus-hint"><?= $escaper->escapeHtml(
+                                  $block->value('skus', "\n")
+                              ) ?></textarea>
+                    <p id="kcp-skus-hint" class="kcp-hint">
+                        <?= $escaper->escapeHtml(__('Enter one SKU per line.')) ?>
+                    </p>
+                </div>
+                <div class="admin__field kcp-wide">
+                    <label for="kcp-variants" class="admin__field-label">
+                        <?= $escaper->escapeHtml(__('Linked Product Handling')) ?>
+                    </label>
+                    <select id="kcp-variants" class="admin__control-select" name="rule[variants]">
+                        <option value="linked" <?= $block->value('variants') === 'linked' ? 'selected' : '' ?>>
+                            <?= $escaper->escapeHtml(__('Cover matched products and linked products')) ?>
+                        </option>
+                        <option value="exact" <?= $block->value('variants') === 'exact' ? 'selected' : '' ?>>
+                            <?= $escaper->escapeHtml(__('Cover directly matched products only')) ?>
+                        </option>
+                    </select>
+                    <p class="kcp-hint">
+                        <?= $escaper->escapeHtml(__('Use direct matching to restrict selected variant SKUs.')) ?>
+                    </p>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="admin__fieldset kcp-section" <?= $canManage ? '' : 'disabled' ?>>
+            <legend class="admin__legend"><span><?= $escaper->escapeHtml(__('Advanced Conditions')) ?></span></legend>
+            <p class="kcp-hint">
+                <?= $escaper->escapeHtml(__('Conditions refine the audiences and products selected above. Each non-empty condition tree must match.')) ?>
+            </p>
+            <?= /* @noEscape */ $block->renderConditions() ?>
+        </fieldset>
+
+        <fieldset class="admin__fieldset kcp-section" <?= $canManage ? '' : 'disabled' ?>>
+            <legend class="admin__legend"><span><?= $escaper->escapeHtml(__('Storefront Notice')) ?></span></legend>
+            <div class="kcp-fields">
+                <div class="admin__field kcp-wide">
+                    <label for="kcp-message" class="admin__field-label">
+                        <?= $escaper->escapeHtml(__('Message')) ?>
+                    </label>
+                    <textarea id="kcp-message" class="admin__control-textarea" name="rule[message]" rows="3" maxlength="500"
+                              aria-describedby="kcp-message-hint"><?= $escaper->escapeHtml(
+                                  $block->value('message')
+                              ) ?></textarea>
+                    <p id="kcp-message-hint" class="kcp-hint">
+                        <?= $escaper->escapeHtml(__('Enter plain text to explain this restriction on a visible product page.')) ?>
+                    </p>
+                </div>
+                <div class="admin__field">
+                    <label for="kcp-cta" class="admin__field-label"><?= $escaper->escapeHtml(__('Action Link')) ?></label>
+                    <select id="kcp-cta" class="admin__control-select" name="rule[cta]">
+                        <?php foreach ($block->callsToAction() as $value => $label): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr($value) ?>"
+                                <?= $block->value('cta') === $value ? 'selected' : '' ?>>
+                                <?= $escaper->escapeHtml($label) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="admin__field" data-role="notice-path">
+                    <label for="kcp-path" class="admin__field-label">
+                        <?= $escaper->escapeHtml(__('Store-relative Path')) ?>
+                    </label>
+                    <input id="kcp-path" class="admin__control-text" name="rule[path]" placeholder="request-quote"
+                           maxlength="255" aria-describedby="kcp-path-hint"
+                           value="<?= $escaper->escapeHtmlAttr($block->value('path')) ?>">
+                    <p id="kcp-path-hint" class="kcp-hint">
+                        <?= $escaper->escapeHtml(__('Use a path on this store without a leading slash or query string.')) ?>
+                    </p>
+                </div>
+            </div>
+        </fieldset>
+
+        <?php if ($canManage): ?>
+            <?= /* @noEscape */ $block->renderPreview() ?>
+        <?php endif; ?>
+    </form>
+    <?php if ($canManage && $id > 0): ?>
+        <details class="kcp-delete">
+            <summary><?= $escaper->escapeHtml(__('Delete Rule')) ?></summary>
+            <form method="post" action="<?= $escaper->escapeUrl($block->ruleUrl('delete')) ?>">
+                <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+                <input type="hidden" name="rule[rule_id]" value="<?= $escaper->escapeHtmlAttr($id) ?>">
+                <input type="hidden" name="rule[version]"
+                       value="<?= $escaper->escapeHtmlAttr($block->value('version')) ?>">
+                <p>
+                    <?= $escaper->escapeHtml(__('Permanently delete the saved rule?')) ?>
+                    <?= $escaper->escapeHtml(__('Other matching rules may take precedence.')) ?>
+                </p>
+                <button type="submit" class="action-secondary">
+                    <?= $escaper->escapeHtml(__('Confirm Delete')) ?>
+                </button>
+            </form>
+        </details>
+    <?php endif; ?>
+</div>

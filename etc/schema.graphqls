@@ -1,0 +1,33 @@
+type Query {
+    catalogPermissionProducts(skus: [String!]!): [KramKitCatalogPermissionProduct!]!
+        @resolver(class: "KramKit\\CatalogPermissions\\Model\\Resolver\\CatalogPermissionProducts")
+        @cache(cacheable: false)
+        @doc(description: "Returns permission-aware storefront product cards for up to 50 exact SKUs.")
+}
+
+type KramKitCatalogPermissionProduct {
+    sku: String!
+    name: String!
+    description: String @doc(description: "Plain short description when the matched permission allows prices.")
+    image_url: String
+    url: String
+    action: KramKitCatalogPermissionAction!
+    price_visible: Boolean! @doc(description: "The catalog policy permits price display.")
+    purchase_allowed: Boolean! @doc(description: "The catalog policy permits purchase. Check Magento stock and cart validation.")
+    cta: KramKitCatalogPermissionCta!
+    cta_path: String @doc(description: "Store-relative path for a quote, wholesale or custom call to action.")
+}
+
+enum KramKitCatalogPermissionAction {
+    ALLOW
+    CART
+    PRICE
+}
+
+enum KramKitCatalogPermissionCta {
+    DEFAULT
+    LOGIN
+    QUOTE
+    WHOLESALE
+    CUSTOM
+}

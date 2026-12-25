@@ -1,0 +1,95 @@
+<?php
+/** @var \KramKit\CatalogPermissions\Block\Adminhtml\Workspace $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$input = $block->getData('input');
+$websites = $block->websiteOptions();
+?>
+<div class="kcp-workspace">
+    <div class="kcp-toolbar">
+        <a class="action-secondary" href="<?= $escaper->escapeUrl($block->ruleUrl()) ?>">
+            <?= $escaper->escapeHtml(__('Back to Rules')) ?>
+        </a>
+    </div>
+    <form method="post" action="<?= $escaper->escapeUrl($block->ruleUrl('members')) ?>">
+        <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+        <fieldset class="admin__fieldset kcp-section">
+            <legend class="admin__legend"><span><?= $escaper->escapeHtml(__('Assign Company Membership')) ?></span></legend>
+            <p class="kcp-hint">
+                <?= $escaper->escapeHtml(__('Assign one company and role to a customer per website. Saving the same website and customer replaces their current codes.')) ?>
+            </p>
+            <div class="kcp-fields">
+                <div class="admin__field">
+                    <label for="kcp-member-website" class="admin__field-label"><?= $escaper->escapeHtml(__('Website')) ?></label>
+                    <select id="kcp-member-website" class="admin__control-select" name="membership[website_id]" required>
+                        <?php foreach ($websites as $id => $label): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr($id) ?>"
+                                <?= $id === (int)($input['website_id'] ?? 0) ? 'selected' : '' ?>>
+                                <?= $escaper->escapeHtml($label) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="admin__field">
+                    <label for="kcp-member-id" class="admin__field-label"><?= $escaper->escapeHtml(__('Customer ID')) ?></label>
+                    <input id="kcp-member-id" class="admin__control-text" type="number" step="1" min="1" required
+                           name="membership[customer_id]" value="<?= $escaper->escapeHtmlAttr($input['customer_id'] ?? '') ?>">
+                </div>
+                <?php foreach (['company' => __('Company Code'), 'role' => __('Role Code')] as $field => $label): ?>
+                    <div class="admin__field">
+                        <label for="kcp-member-<?= $escaper->escapeHtmlAttr($field) ?>" class="admin__field-label">
+                            <?= $escaper->escapeHtml($label) ?>
+                        </label>
+                        <input id="kcp-member-<?= $escaper->escapeHtmlAttr($field) ?>" class="admin__control-text"
+                               name="membership[<?= $escaper->escapeHtmlAttr($field) ?>]" required maxlength="64"
+                               pattern="[A-Za-z0-9._\\-]{1,64}" value="<?= $escaper->escapeHtmlAttr($input[$field] ?? '') ?>">
+                    </div>
+                <?php endforeach; ?>
+                <div class="admin__field kcp-wide">
+                    <button type="submit" class="action-primary"><?= $escaper->escapeHtml(__('Save Membership')) ?></button>
+                </div>
+            </div>
+        </fieldset>
+    </form>
+    <div class="kcp-table-wrap">
+        <table class="data-grid">
+            <thead>
+            <tr>
+                <?php foreach ([__('Website'), __('Customer ID'), __('Company'), __('Role'), __('Actions')] as $label): ?>
+                    <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml($label) ?></th>
+                <?php endforeach; ?>
+            </tr>
+            </thead>
+            <tbody>
+            <?php if (!$block->getData('rows')): ?>
+                <tr class="data-grid-tr-no-data"><td colspan="5"><?= $escaper->escapeHtml(__('No company memberships yet.')) ?></td></tr>
+            <?php endif; ?>
+            <?php foreach ($block->getData('rows') as $row): ?>
+                <tr>
+                    <td><?= $escaper->escapeHtml($websites[$row['website_id']] ?? $row['website_id']) ?></td>
+                    <td><?= $escaper->escapeHtml($row['customer_id']) ?></td>
+                    <td><?= $escaper->escapeHtml($row['company']) ?></td>
+                    <td><?= $escaper->escapeHtml($row['role']) ?></td>
+                    <td class="kcp-row-actions">
+                        <a href="<?= $escaper->escapeUrl($block->ruleUrl('members', [
+                            '_query' => ['website' => $row['website_id'], 'customer' => $row['customer_id']],
+                        ])) ?>"><?= $escaper->escapeHtml(__('Edit')) ?></a>
+                        <details class="kcp-details">
+                            <summary><?= $escaper->escapeHtml(__('Remove')) ?></summary>
+                            <form method="post" action="<?= $escaper->escapeUrl($block->ruleUrl('members')) ?>">
+                                <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+                                <input type="hidden" name="membership[website_id]"
+                                       value="<?= $escaper->escapeHtmlAttr($row['website_id']) ?>">
+                                <input type="hidden" name="membership[customer_id]"
+                                       value="<?= $escaper->escapeHtmlAttr($row['customer_id']) ?>">
+                                <button type="submit" name="remove" value="1" class="action-secondary">
+                                    <?= $escaper->escapeHtml(__('Confirm Remove')) ?>
+                                </button>
+                            </form>
+                        </details>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>

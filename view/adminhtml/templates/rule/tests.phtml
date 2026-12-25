@@ -1,0 +1,116 @@
+<?php
+/** @var \KramKit\CatalogPermissions\Block\Adminhtml\Workspace $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$input = $block->getData('input');
+$rows = $block->getData('rows');
+$ran = $block->getData('ran');
+$lookup = [
+    'store_id' => [__('Store View'), $block->storeOptions()],
+    'group_id' => [__('Customer Group'), $block->groupOptions()],
+    'expected' => [__('Expected Outcome'), ['allow' => __('Allow or No Matching Rule')] + $block->actions()],
+];
+?>
+<div class="kcp-workspace">
+    <div class="kcp-toolbar">
+        <a class="action-secondary" href="<?= $escaper->escapeUrl($block->ruleUrl()) ?>">
+            <?= $escaper->escapeHtml(__('Back to Rules')) ?>
+        </a>
+        <?php if ($rows): ?>
+            <form method="post" action="<?= $escaper->escapeUrl($block->ruleUrl('tests')) ?>">
+                <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+                <button type="submit" name="operation" value="run" class="action-secondary">
+                    <?= $escaper->escapeHtml(__('Run Saved Test Cases')) ?>
+                </button>
+            </form>
+        <?php endif; ?>
+    </div>
+    <form method="post" action="<?= $escaper->escapeUrl($block->ruleUrl('tests')) ?>">
+        <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+        <fieldset class="admin__fieldset kcp-section">
+            <legend class="admin__legend"><span><?= $escaper->escapeHtml(__('Add Test Case')) ?></span></legend>
+            <div class="kcp-fields">
+                <div class="admin__field">
+                    <label for="kcp-check-sku" class="admin__field-label"><?= $escaper->escapeHtml(__('Product SKU')) ?></label>
+                    <input id="kcp-check-sku" class="admin__control-text" name="check[sku]" required maxlength="64"
+                           value="<?= $escaper->escapeHtmlAttr($input['sku'] ?? '') ?>">
+                </div>
+                <?php foreach ($lookup as $field => [$label, $options]): ?>
+                    <div class="admin__field">
+                        <label for="kcp-check-<?= $escaper->escapeHtmlAttr($field) ?>" class="admin__field-label">
+                            <?= $escaper->escapeHtml($label) ?>
+                        </label>
+                        <select id="kcp-check-<?= $escaper->escapeHtmlAttr($field) ?>" class="admin__control-select"
+                                name="check[<?= $escaper->escapeHtmlAttr($field) ?>]" required>
+                            <?php foreach ($options as $value => $option): ?>
+                                <option value="<?= $escaper->escapeHtmlAttr($value) ?>"
+                                    <?= (string)$value === ($input[$field] ?? '') ? 'selected' : '' ?>>
+                                    <?= $escaper->escapeHtml($option) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                <?php endforeach; ?>
+                <div class="admin__field">
+                    <label for="kcp-check-customer" class="admin__field-label">
+                        <?= $escaper->escapeHtml(__('Customer ID')) ?>
+                    </label>
+                    <input id="kcp-check-customer" class="admin__control-text" name="check[customer_id]"
+                           type="number" step="1" min="1" aria-describedby="kcp-check-customer-hint"
+                           value="<?= $escaper->escapeHtmlAttr($input['customer_id'] ?? '') ?>">
+                    <p id="kcp-check-customer-hint" class="kcp-hint">
+                        <?= $escaper->escapeHtml(__('Optional. The account must belong to the selected customer group.')) ?>
+                    </p>
+                </div>
+                <div class="admin__field kcp-wide">
+                    <button type="submit" name="operation" value="save" class="action-primary">
+                        <?= $escaper->escapeHtml(__('Save Test Case')) ?>
+                    </button>
+                </div>
+            </div>
+        </fieldset>
+    </form>
+    <div class="kcp-table-wrap">
+        <table class="data-grid">
+            <thead>
+            <tr>
+                <?php foreach ([
+                    __('SKU'), __('Store View'), __('Customer Group'), __('Customer ID'), __('Expected Outcome'),
+                    ...($ran ? [__('Actual Outcome'), __('Result')] : []), __('Action'),
+                ] as $label): ?>
+                    <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml($label) ?></th>
+                <?php endforeach; ?>
+            </tr>
+            </thead>
+            <tbody>
+            <?php if (!$rows): ?>
+                <tr class="data-grid-tr-no-data">
+                    <td colspan="<?= $ran ? 8 : 6 ?>"><?= $escaper->escapeHtml(__('No saved test cases yet.')) ?></td>
+                </tr>
+            <?php endif; ?>
+            <?php foreach ($rows as $row): ?>
+                <tr>
+                    <td><?= $escaper->escapeHtml($row['sku']) ?></td>
+                    <td><?= $escaper->escapeHtml($block->storeLabel((int)$row['store_id'])) ?></td>
+                    <td><?= $escaper->escapeHtml($block->groupLabel((int)$row['group_id'])) ?></td>
+                    <td><?= $escaper->escapeHtml($row['customer_id'] ?: __('Group only')) ?></td>
+                    <td><?= $escaper->escapeHtml($block->actionLabel($row['expected'])) ?></td>
+                    <?php if ($ran): ?>
+                        <td><?= $escaper->escapeHtml(($row['actual'] ?? '') === 'invalid'
+                            ? __('Invalid scenario') : $block->actionLabel($row['actual'] ?? null)) ?></td>
+                        <td><strong><?= $escaper->escapeHtml(!empty($row['passed']) ? __('Passed') : __('Failed')) ?></strong></td>
+                    <?php endif; ?>
+                    <td>
+                        <form method="post" action="<?= $escaper->escapeUrl($block->ruleUrl('tests')) ?>">
+                            <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+                            <input type="hidden" name="check_id" value="<?= $escaper->escapeHtmlAttr($row['check_id']) ?>">
+                            <button type="submit" name="operation" value="delete" class="action-tertiary">
+                                <?= $escaper->escapeHtml(__('Remove')) ?>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>

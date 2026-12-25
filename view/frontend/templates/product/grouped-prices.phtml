@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+use Magento\Catalog\Pricing\Price\TierPrice;
+use Magento\Framework\Escaper;
+use Magento\GroupedProduct\Block\Product\View\Type\Grouped;
+
+/** @var Grouped $block */
+/** @var Escaper $escaper */
+
+$product = $block->getProduct();
+$items = $block->getData('grouped_price_items');
+?>
+<?php if ($items): ?>
+    <div class="product-grouped-options">
+        <h2><?= $escaper->escapeHtml(__('Grouped product items')) ?></h2>
+        <ul>
+            <?php foreach ($items as $item): ?>
+                <li>
+                    <span><?= $escaper->escapeHtml($item->getName()) ?></span>
+                    <?php if ($block->getCanShowProductPrice($product) && $block->getCanShowProductPrice($item)): ?>
+                        <?= /* @noEscape */ $block->getProductPrice($item) ?>
+                        <?= /* @noEscape */ $block->getProductPriceHtml($item, TierPrice::PRICE_CODE) ?>
+                    <?php endif; ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+<?php endif; ?>

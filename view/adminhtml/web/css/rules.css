@@ -1,0 +1,268 @@
+.kcp-workspace {
+    max-width: 150rem;
+}
+
+.kcp-workspace .kcp-toolbar {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0 0 2rem;
+}
+
+.kcp-workspace .kcp-hint {
+    color: #534b45;
+    font-size: 1.3rem;
+    margin: .7rem 0 1.4rem;
+}
+
+.kcp-workspace .kcp-table-wrap {
+    overflow: auto;
+}
+
+.kcp-workspace .kcp-table-wrap strong,
+.kcp-workspace .kcp-table-wrap td {
+    overflow-wrap: anywhere;
+}
+
+.kcp-workspace .kcp-row-actions a {
+    display: block;
+    white-space: nowrap;
+}
+
+.kcp-workspace .kcp-rule-id {
+    color: #534b45;
+    display: block;
+    font-size: 1.2rem;
+    margin-top: .25rem;
+}
+
+.kcp-workspace .kcp-status {
+    border: 1px solid #bbb4ad;
+    border-radius: 2px;
+    display: inline-block;
+    font-size: 1.2rem;
+    font-weight: 600;
+    padding: .2rem .65rem;
+}
+
+.kcp-workspace .kcp-status-active {
+    background: #e8f2df;
+    border-color: #a6c38e;
+    color: #29451c;
+}
+
+.kcp-workspace .kcp-status-draft {
+    background: #fff4dc;
+    border-color: #d6b975;
+    color: #5e450a;
+}
+
+.kcp-workspace .kcp-section {
+    border: 0;
+    border-bottom: 1px solid #ddd7d1;
+    margin: 0 0 2.5rem;
+    min-width: 0;
+    padding: 0 0 2rem;
+}
+
+.kcp-workspace .kcp-section .admin__legend {
+    margin: 0 0 1.3rem;
+}
+
+.kcp-workspace .kcp-fields,
+.kcp-workspace .kcp-results {
+    display: grid;
+    gap: 1.5rem 2.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+}
+
+.kcp-workspace .kcp-fields .admin__field {
+    margin: 0;
+    min-width: 0;
+}
+
+.kcp-workspace .kcp-fields [hidden] {
+    display: none;
+}
+
+.kcp-workspace .kcp-fields .admin__field-label,
+.kcp-workspace .kcp-fields .admin__control-text,
+.kcp-workspace .kcp-fields .admin__control-select,
+.kcp-workspace .kcp-fields .admin__control-multiselect,
+.kcp-workspace .kcp-fields .admin__control-textarea {
+    display: block;
+    width: 100%;
+}
+
+.kcp-workspace .kcp-fields .admin__field-label {
+    font-weight: 600;
+    margin-bottom: .65rem;
+    text-align: left;
+}
+
+.kcp-workspace .kcp-wide {
+    grid-column: 1 / -1;
+}
+
+.kcp-workspace .kcp-preview-fields {
+    margin-bottom: 1.3rem;
+}
+
+.kcp-workspace .kcp-result {
+    background: #f8f7f5;
+    border: 1px solid #ddd7d1;
+    min-width: 0;
+    padding: 1.5rem;
+}
+
+.kcp-workspace .kcp-result h2 {
+    font-size: 1.8rem;
+    margin: 0 0 .8rem;
+}
+
+.kcp-workspace .kcp-delete {
+    margin-top: 2.5rem;
+}
+
+.kcp-workspace .kcp-delete summary {
+    color: #a12a19;
+    cursor: pointer;
+    font-weight: 600;
+    width: fit-content;
+}
+
+.kcp-workspace .kcp-delete form {
+    margin-top: 1rem;
+}
+
+.kcp-workspace .kcp-picker {
+    margin-bottom: 1.5rem;
+}
+
+.kcp-workspace .kcp-picker button {
+    margin-top: .8rem;
+}
+
+.kcp-workspace .kcp-condition-builder {
+    margin-bottom: 2rem;
+}
+
+.kcp-workspace .kcp-condition-builder h3 {
+    font-size: 1.6rem;
+    margin: 0;
+}
+
+.kcp-workspace .kcp-condition-group {
+    border: 1px solid #ddd7d1;
+    border-left: 3px solid #ad9b87;
+    margin: 1rem 0;
+    padding: 1.1rem;
+}
+
+.kcp-workspace .kcp-condition-toolbar,
+.kcp-workspace .kcp-condition-row {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem;
+}
+
+.kcp-workspace .kcp-condition-row {
+    margin: 1rem 0 0 1rem;
+}
+
+.kcp-workspace .kcp-condition-row .admin__control-select,
+.kcp-workspace .kcp-condition-row .admin__control-text {
+    max-width: 100%;
+    min-width: 0;
+}
+
+.kcp-workspace .kcp-condition-toolbar [hidden],
+.kcp-workspace .kcp-condition-builder [hidden] {
+    display: none;
+}
+
+.kcp-workspace .kcp-details summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.kcp-workspace .kcp-details form,
+.kcp-workspace .kcp-details ul {
+    margin: 1rem 0;
+}
+
+.kcp-workspace .kcp-details ul {
+    padding-left: 2rem;
+}
+
+.kcp-workspace .kcp-table-wrap table + table {
+    margin-top: 1.5rem;
+}
+
+.kcp-workspace .kcp-visually-hidden {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+}
+
+.kcp-workspace .kcp-metrics {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    margin: 1.5rem 0;
+}
+
+.kcp-workspace .kcp-metrics div {
+    background: #f8f7f5;
+    border: 1px solid #ddd7d1;
+    padding: 1rem;
+}
+
+.kcp-workspace .kcp-metrics dd {
+    font-size: 2.2rem;
+    margin: .2rem 0 0;
+}
+
+.kcp-workspace .data-grid caption {
+    padding: .8rem 0;
+    text-align: left;
+}
+
+/* Keep the desktop form within Magento's table-based main content wrapper. */
+.kcp-workspace {
+    box-sizing: border-box;
+    max-width: min(150rem, calc(100vw - 18rem));
+    min-width: 0;
+    width: 100%;
+}
+.kcp-workspace .admin__fieldset.kcp-section,
+.kcp-workspace .kcp-fields .admin__field,
+.kcp-workspace .kcp-fields .admin__field-control,
+.kcp-workspace .kcp-fields .admin__field-label {
+    box-sizing: border-box;
+    float: none;
+    margin-left: 0;
+    max-width: 100%;
+    min-inline-size: 0;
+    width: 100%;
+}
+.kcp-workspace .admin__legend {
+    float: none;
+    white-space: normal;
+    width: auto;
+}
+.kcp-workspace .admin__control-select,
+.kcp-workspace .admin__control-multiselect,
+.kcp-workspace .kcp-picker {
+    max-width: 100%;
+    min-width: 0;
+}
+@media (max-width: 760px) {
+    .kcp-workspace { max-width: calc(100vw - 12rem); }
+    .kcp-workspace .kcp-fields { grid-template-columns: minmax(0, 1fr); }
+}

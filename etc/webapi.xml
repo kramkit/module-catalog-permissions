@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Webapi:etc/webapi.xsd">
+    <route url="/V1/kramkit/catalog-permissions/rules" method="GET">
+        <service class="KramKit\CatalogPermissions\Api\RuleManagementInterface" method="getList"/>
+        <resources><resource ref="KramKit_CatalogPermissions::manage"/></resources>
+    </route>
+    <route url="/V1/kramkit/catalog-permissions/rules/:ruleId" method="GET">
+        <service class="KramKit\CatalogPermissions\Api\RuleManagementInterface" method="get"/>
+        <resources><resource ref="KramKit_CatalogPermissions::manage"/></resources>
+    </route>
+    <route url="/V1/kramkit/catalog-permissions/rules" method="POST">
+        <service class="KramKit\CatalogPermissions\Api\RuleManagementInterface" method="save"/>
+        <resources><resource ref="KramKit_CatalogPermissions::manage"/></resources>
+    </route>
+    <route url="/V1/kramkit/catalog-permissions/rules/:ruleId" method="DELETE">
+        <service class="KramKit\CatalogPermissions\Api\RuleManagementInterface" method="delete"/>
+        <resources><resource ref="KramKit_CatalogPermissions::manage"/></resources>
+    </route>
+    <route url="/V1/kramkit/catalog-permissions/sync" method="POST">
+        <service class="KramKit\CatalogPermissions\Api\RuleManagementInterface" method="synchronize"/>
+        <resources><resource ref="KramKit_CatalogPermissions::manage"/></resources>
+    </route>
+    <route url="/V1/kramkit/catalog-permissions/csv" method="GET">
+        <service class="KramKit\CatalogPermissions\Api\RuleManagementInterface" method="exportCsv"/>
+        <resources><resource ref="KramKit_CatalogPermissions::manage"/></resources>
+    </route>
+    <route url="/V1/kramkit/catalog-permissions/csv" method="POST">
+        <service class="KramKit\CatalogPermissions\Api\RuleManagementInterface" method="importCsv"/>
+        <resources><resource ref="KramKit_CatalogPermissions::manage"/></resources>
+    </route>
+    <route url="/V1/kramkit/catalog-permissions/memberships" method="GET">
+        <service class="KramKit\CatalogPermissions\Api\MembershipManagementInterface" method="getList"/>
+        <resources><resource ref="KramKit_CatalogPermissions::manage"/></resources>
+    </route>
+    <route url="/V1/kramkit/catalog-permissions/memberships" method="PUT">
+        <service class="KramKit\CatalogPermissions\Api\MembershipManagementInterface" method="assign"/>
+        <resources><resource ref="KramKit_CatalogPermissions::manage"/></resources>
+    </route>
+    <route url="/V1/kramkit/catalog-permissions/memberships/:websiteId/:customerId" method="DELETE">
+        <service class="KramKit\CatalogPermissions\Api\MembershipManagementInterface" method="delete"/>
+        <resources><resource ref="KramKit_CatalogPermissions::manage"/></resources>
+    </route>
+</routes>

@@ -1,0 +1,71 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \KramKit\CatalogPermissions\Block\Adminhtml\ConditionOptions $options */
+$options = $block->getData('options');
+$field = (string)$block->getData('field');
+$isProduct = $field === 'conditions';
+$fields = $isProduct ? $options->productFields() : $options->customerFields();
+?>
+<div class="kcp-condition-builder">
+    <h3><?= $escaper->escapeHtml($isProduct ? __('Product Conditions') : __('Customer Conditions')) ?></h3>
+    <p class="kcp-hint">
+        <?= $escaper->escapeHtml(__('Use option IDs for select attributes and commas for lists. Leave the tree empty to skip it. Add up to 64 conditions and groups, with up to five levels of subgroups.')) ?>
+    </p>
+    <noscript><p><?= $escaper->escapeHtml(__('Enable JavaScript to edit conditions.')) ?></p></noscript>
+    <textarea hidden data-role="tree-value" name="rule[<?= $escaper->escapeHtmlAttr($field) ?>]"><?= $escaper->escapeHtml(
+        $block->getData('value')
+    ) ?></textarea>
+    <div data-role="tree-editor"></div>
+    <p hidden data-role="tree-limit" class="kcp-hint" role="status">
+        <?= $escaper->escapeHtml(__('This tree already has 64 conditions and groups.')) ?>
+    </p>
+    <p hidden data-role="tree-error" role="alert">
+        <?= $escaper->escapeHtml(__('The condition tree could not be opened. Reset it to start again.')) ?>
+        <button type="button" class="action-secondary" data-role="reset-tree">
+            <?= $escaper->escapeHtml(__('Reset Conditions')) ?>
+        </button>
+    </p>
+    <template data-role="group-template">
+        <div class="kcp-condition-group">
+            <div class="kcp-condition-toolbar">
+                <select data-role="join" class="admin__control-select"
+                        aria-label="<?= $escaper->escapeHtmlAttr(__('Match Conditions')) ?>">
+                    <option value="all"><?= $escaper->escapeHtml(__('All conditions (AND)')) ?></option>
+                    <option value="any"><?= $escaper->escapeHtml(__('Any condition (OR)')) ?></option>
+                </select>
+                <button type="button" class="action-secondary" data-role="add-condition">
+                    <?= $escaper->escapeHtml(__('Add Condition')) ?>
+                </button>
+                <button type="button" class="action-secondary" data-role="add-group">
+                    <?= $escaper->escapeHtml(__('Add Group')) ?>
+                </button>
+                <button type="button" class="action-tertiary" data-role="remove-group">
+                    <?= $escaper->escapeHtml(__('Remove Group')) ?>
+                </button>
+            </div>
+            <div data-role="items"></div>
+        </div>
+    </template>
+    <template data-role="condition-template">
+        <div class="kcp-condition-row">
+            <select data-role="field" class="admin__control-select"
+                    aria-label="<?= $escaper->escapeHtmlAttr(__('Attribute')) ?>">
+                <?php foreach ($fields as $code => $label): ?>
+                    <option value="<?= $escaper->escapeHtmlAttr($code) ?>"><?= $escaper->escapeHtml($label) ?></option>
+                <?php endforeach; ?>
+            </select>
+            <select data-role="operator" class="admin__control-select"
+                    aria-label="<?= $escaper->escapeHtmlAttr(__('Comparison')) ?>">
+                <?php foreach ($options->operators() as $code => $label): ?>
+                    <option value="<?= $escaper->escapeHtmlAttr($code) ?>"><?= $escaper->escapeHtml($label) ?></option>
+                <?php endforeach; ?>
+            </select>
+            <input type="text" data-role="value" class="admin__control-text" required maxlength="1024"
+                   aria-label="<?= $escaper->escapeHtmlAttr(__('Condition Value')) ?>">
+            <button type="button" class="action-tertiary" data-role="remove-condition">
+                <?= $escaper->escapeHtml(__('Remove Condition')) ?>
+            </button>
+        </div>
+    </template>
+</div>

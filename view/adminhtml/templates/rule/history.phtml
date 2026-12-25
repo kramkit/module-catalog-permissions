@@ -1,0 +1,59 @@
+<?php
+/** @var \KramKit\CatalogPermissions\Block\Adminhtml\Workspace $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$rows = $block->getData('rows');
+$current = $block->getData('current_rules');
+$events = [
+    'create' => __('Created'), 'update' => __('Updated'), 'previous' => __('Previous Revision'),
+    'delete' => __('Deleted'), 'restore' => __('Restored'),
+];
+?>
+<div class="kcp-workspace">
+    <div class="kcp-toolbar">
+        <a class="action-secondary" href="<?= $escaper->escapeUrl($block->ruleUrl()) ?>">
+            <?= $escaper->escapeHtml(__('Back to Rules')) ?>
+        </a>
+    </div>
+    <p class="kcp-hint">
+        <?= $escaper->escapeHtml(__('The latest 200 revisions are shown. Restoring a deleted rule creates a draft. Restoring an existing rule reapplies the revision’s status and settings.')) ?>
+    </p>
+    <div class="kcp-table-wrap">
+        <table class="data-grid">
+            <thead>
+            <tr>
+                <?php foreach ([__('Date (UTC)'), __('Rule'), __('Revision'), __('Event'), __('Actor'), __('Action')] as $label): ?>
+                    <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml($label) ?></th>
+                <?php endforeach; ?>
+            </tr>
+            </thead>
+            <tbody>
+            <?php if (!$rows): ?>
+                <tr class="data-grid-tr-no-data"><td colspan="6"><?= $escaper->escapeHtml(__('No rule history yet.')) ?></td></tr>
+            <?php endif; ?>
+            <?php foreach ($rows as $row): ?>
+                <?php $version = (int)($current[(int)$row['rule_id']]['version'] ?? 0); ?>
+                <tr>
+                    <td><?= $escaper->escapeHtml($row['created_at']) ?></td>
+                    <td><?= $escaper->escapeHtml(__('%1 (#%2)', $row['name'], $row['rule_id'])) ?></td>
+                    <td><?= $escaper->escapeHtml($row['version']) ?></td>
+                    <td><?= $escaper->escapeHtml($events[$row['event']] ?? $row['event']) ?></td>
+                    <td><?= $escaper->escapeHtml($row['actor']) ?></td>
+                    <td>
+                        <details class="kcp-details">
+                            <summary><?= $escaper->escapeHtml($version ? __('Restore Revision') : __('Restore as Draft')) ?></summary>
+                            <form method="post" action="<?= $escaper->escapeUrl($block->ruleUrl('restore')) ?>">
+                                <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+                                <input type="hidden" name="history_id" value="<?= $escaper->escapeHtmlAttr($row['history_id']) ?>">
+                                <input type="hidden" name="version" value="<?= $escaper->escapeHtmlAttr($version) ?>">
+                                <button type="submit" class="action-secondary">
+                                    <?= $escaper->escapeHtml(__('Confirm Restore')) ?>
+                                </button>
+                            </form>
+                        </details>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>

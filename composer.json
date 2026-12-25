@@ -1,0 +1,56 @@
+{
+    "name": "kramkit/module-catalog-permissions",
+    "description": "Company, role, customer and group catalog access, price visibility and purchase permissions for Magento Open Source",
+    "type": "magento2-module",
+    "license": "MIT",
+    "homepage": "https://kramkit.com/",
+    "require": {
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "magento/framework": "^103.0.7",
+        "magento/module-authorization": "^100.4",
+        "magento/module-backend": "^102.0",
+        "magento/module-catalog": "^104.0",
+        "magento/module-catalog-graph-ql": "^100.4",
+        "magento/module-config": "^101.2",
+        "magento/module-configurable-product": "^100.4",
+        "magento/module-cron": "^100.4",
+        "magento/module-customer": "^103.0",
+        "magento/module-elasticsearch": "^101.0",
+        "magento/module-graph-ql": "^100.4",
+        "magento/module-graph-ql-resolver-cache": "^100.4",
+        "magento/module-grouped-product": "^100.4",
+        "magento/module-page-cache": "^100.4",
+        "magento/module-quote": "^101.2",
+        "magento/module-sales": "^103.0",
+        "magento/module-sales-rule": "^101.2",
+        "magento/module-sitemap": "^100.4",
+        "magento/module-store": "^101.1",
+        "magento/module-swatches": "^100.4",
+        "magento/module-tax": "^100.4",
+        "magento/module-ui": "^101.2",
+        "magento/module-url-rewrite": "^102.0",
+        "magento/module-url-rewrite-graph-ql": "^100.4",
+        "magento/module-webapi": "^100.4",
+        "magento/module-wishlist": "^101.2",
+        "php": "^8.2",
+        "symfony/console": "^6.4 || ^7.0 || ^8.0"
+    },
+    "suggest": {
+        "kramkit/module-core": "Optional extension inventory and update checks.",
+        "kramkit/module-seo-suite": "Structured offers, directory and public document integration with matching hooks.",
+        "smile/elasticsuite": "Optional alternative search adapter.",
+        "hyva-themes/magento2-hyva-checkout": "Optional pre-payment service guard for Hyv\u00e4 Checkout."
+    },
+    "autoload": {
+        "exclude-from-classmap": [
+            "/Test/"
+        ],
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "KramKit\\CatalogPermissions\\": ""
+        }
+    }
+}

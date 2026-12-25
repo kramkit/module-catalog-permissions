@@ -1,0 +1,248 @@
+<?php
+
+/** @var \KramKit\CatalogPermissions\Block\Adminhtml\Workspace $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$embedded = (bool)$block->getData('embedded');
+$scenario = $block->getData('scenario') ?? [];
+$storeOptions = $block->storeOptions();
+$groupOptions = $block->groupOptions();
+$selectedStore = (string)($scenario['store_id'] ?? key($storeOptions));
+$selectedGroup = (string)($scenario['group_id'] ?? key($groupOptions));
+$previewUrl = $block->ruleUrl('preview', ['_fragment' => 'kcp-results']);
+$actions = $block->actions();
+$impact = $block->getData('impact');
+$matrix = $block->getData('matrix');
+$results = [
+    ['title' => __('Current Rules'), 'result' => $block->getData('current_result')],
+    ['title' => __('With This Rule Active'), 'result' => $block->getData('draft_result')],
+];
+?>
+<?php if (!$embedded): ?>
+    <div class="kcp-workspace">
+        <div class="kcp-toolbar">
+            <a class="action-secondary" href="<?= $escaper->escapeUrl($block->ruleUrl()) ?>">
+                <?= $escaper->escapeHtml(__('Back to Rules')) ?>
+            </a>
+        </div>
+        <form method="post" action="<?= $escaper->escapeUrl($previewUrl) ?>">
+            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+<?php endif; ?>
+    <fieldset class="admin__fieldset kcp-section">
+        <legend class="admin__legend">
+            <span><?= $escaper->escapeHtml($embedded ? __('Preview Unsaved Rule') : __('Scenario')) ?></span>
+        </legend>
+        <?php if ($embedded): ?>
+            <p class="kcp-hint">
+                <?= $escaper->escapeHtml(__('Compare current rules with this version active before you save it.')) ?>
+            </p>
+        <?php endif; ?>
+        <div class="kcp-fields kcp-preview-fields">
+            <div class="admin__field">
+                <label for="kcp-preview-sku" class="admin__field-label">
+                    <?= $escaper->escapeHtml(__('Product SKU')) ?>
+                </label>
+                <input id="kcp-preview-sku" class="admin__control-text" name="scenario[sku]"
+                       maxlength="64" value="<?= $escaper->escapeHtmlAttr($scenario['sku'] ?? '') ?>"
+                    <?= $embedded ? '' : 'required' ?>>
+            </div>
+            <div class="admin__field">
+                <label for="kcp-preview-store" class="admin__field-label">
+                    <?= $escaper->escapeHtml(__('Store View')) ?>
+                </label>
+                <select id="kcp-preview-store" class="admin__control-select" name="scenario[store_id]"
+                    <?= $embedded ? '' : 'required' ?>>
+                    <?php foreach ($storeOptions as $value => $label): ?>
+                        <option value="<?= $escaper->escapeHtmlAttr($value) ?>"
+                            <?= (string)$value === $selectedStore ? 'selected' : '' ?>>
+                            <?= $escaper->escapeHtml($label) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="admin__field">
+                <label for="kcp-preview-group" class="admin__field-label">
+                    <?= $escaper->escapeHtml(__('Customer Group')) ?>
+                </label>
+                <select id="kcp-preview-group" class="admin__control-select" name="scenario[group_id]"
+                    <?= $embedded ? '' : 'required' ?>>
+                    <?php foreach ($groupOptions as $value => $label): ?>
+                        <option value="<?= $escaper->escapeHtmlAttr($value) ?>"
+                            <?= (string)$value === $selectedGroup ? 'selected' : '' ?>>
+                            <?= $escaper->escapeHtml($label) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <?php if ($block->canManage()): ?>
+                <div class="admin__field">
+                    <label for="kcp-preview-customer" class="admin__field-label">
+                        <?= $escaper->escapeHtml(__('Customer ID')) ?>
+                    </label>
+                    <input id="kcp-preview-customer" class="admin__control-text" name="scenario[customer_id]"
+                           type="number" min="1" step="1" aria-describedby="kcp-preview-customer-hint"
+                           value="<?= $escaper->escapeHtmlAttr($scenario['customer_id'] ?? '') ?>">
+                    <p id="kcp-preview-customer-hint" class="kcp-hint">
+                        <?= $escaper->escapeHtml(__('Optional. The account must belong to the selected customer group.')) ?>
+                    </p>
+                </div>
+            <?php endif; ?>
+        </div>
+        <?php if ($embedded): ?>
+            <button type="submit" name="preview_draft" value="1" class="action-secondary"
+                    formaction="<?= $escaper->escapeUrl($previewUrl) ?>">
+                <?= $escaper->escapeHtml(__('Compare Rules')) ?>
+            </button>
+            <button type="submit" name="preview_draft" value="impact" class="action-secondary"
+                    formaction="<?= $escaper->escapeUrl($previewUrl) ?>">
+                <?= $escaper->escapeHtml(__('Compare Catalog Impact')) ?>
+            </button>
+            <p class="kcp-hint">
+                <?= $escaper->escapeHtml(__('Catalog impact uses the selected audience and store view across products. A SKU is optional.')) ?>
+            </p>
+        <?php else: ?>
+            <button type="submit" name="preview_mode" value="sku" class="action-primary">
+                <?= $escaper->escapeHtml(__('Run Preview')) ?>
+            </button>
+            <button type="submit" name="preview_mode" value="matrix" class="action-secondary">
+                <?= $escaper->escapeHtml(__('Compare Store Views and Groups')) ?>
+            </button>
+            <p class="kcp-hint">
+                <?= $escaper->escapeHtml(__('The matrix compares store views and customer groups for this SKU using group-level access.')) ?>
+            </p>
+        <?php endif; ?>
+    </fieldset>
+<?php if (!$embedded): ?>
+        </form>
+<?php endif; ?>
+
+<?php if ($block->getData('current_result')): ?>
+    <section id="kcp-results" class="kcp-results" aria-label="<?= $escaper->escapeHtmlAttr(__('Preview Results')) ?>">
+        <?php foreach ($results as ['title' => $title, 'result' => $result]): ?>
+            <?php if (!$result): ?>
+                <?php continue; ?>
+            <?php endif; ?>
+            <article class="kcp-result">
+                <h2><?= $escaper->escapeHtml($title) ?></h2>
+                <p><strong><?= $escaper->escapeHtml(__('SKU %1', $result['sku'])) ?></strong></p>
+                <p><?= $escaper->escapeHtml($block->outcome($result)) ?></p>
+                <?php if (!$result['matches']): ?>
+                    <p class="kcp-hint"><?= $escaper->escapeHtml(__('No active rules matched this scenario.')) ?></p>
+                <?php else: ?>
+                    <div class="kcp-table-wrap">
+                        <table class="data-grid">
+                            <thead>
+                            <tr>
+                                <th class="data-grid-th" scope="col">
+                                    <?= $escaper->escapeHtml(__('Matched Rule')) ?>
+                                </th>
+                                <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Priority')) ?></th>
+                                <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Action')) ?></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <?php foreach ($result['matches'] as $position => $match): ?>
+                                <tr>
+                                    <td>
+                                        <?= $escaper->escapeHtml($match['name']) ?>
+                                        <?php if ($position === 0): ?>
+                                            <span class="kcp-rule-id">
+                                                <?= $escaper->escapeHtml(__('First match')) ?>
+                                            </span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td><?= $escaper->escapeHtml($match['priority']) ?></td>
+                                    <td><?= $escaper->escapeHtml($actions[$match['action']] ?? $match['action']) ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                <?php endif; ?>
+            </article>
+        <?php endforeach; ?>
+    </section>
+<?php endif; ?>
+<?php if ($impact !== null): ?>
+    <section id="kcp-results" class="kcp-section" aria-label="<?= $escaper->escapeHtmlAttr(__('Catalog Impact')) ?>">
+        <h2><?= $escaper->escapeHtml(__('Catalog Impact')) ?></h2>
+        <?php if (empty($impact['enabled'])): ?>
+            <div class="message message-warning">
+                <?= $escaper->escapeHtml(__('Catalog Permissions is disabled for this store view. These figures compare policy decisions for when it is enabled.')) ?>
+            </div>
+        <?php endif; ?>
+        <?php if (!empty($impact['shadowed'])): ?>
+            <div class="message message-warning">
+                <?= $escaper->escapeHtml(__('Earlier rules took precedence over this draft in every matching case inspected.')) ?>
+            </div>
+        <?php endif; ?>
+        <dl class="kcp-metrics">
+            <?php foreach ([
+                'scanned' => __('Products Inspected'), 'targeted' => __('Products Matching This Rule'),
+                'winning' => __('Products Where This Rule Wins'), 'hidden' => __('Newly Hidden'),
+                'exposed' => __('Newly Visible'), 'price_hidden' => __('Prices Newly Hidden'),
+                'price_exposed' => __('Prices Newly Visible'), 'blocked' => __('Purchases Newly Blocked'),
+                'unblocked' => __('Purchases Newly Allowed'), 'carts' => __('Affected Carts'),
+                'conflicts' => __('Products with Conflicting Matches'),
+            ] as $key => $label): ?>
+                <div>
+                    <dt><?= $escaper->escapeHtml($label) ?></dt>
+                    <dd><?= $escaper->escapeHtml($impact[$key] ?? 0) ?></dd>
+                </div>
+            <?php endforeach; ?>
+        </dl>
+        <?php if (!empty($impact['samples'])): ?>
+            <div class="kcp-table-wrap">
+                <table class="data-grid">
+                    <caption><?= $escaper->escapeHtml(__('Sample SKU Changes')) ?></caption>
+                    <thead>
+                    <tr>
+                        <?php foreach ([__('SKU'), __('Current'), __('With Draft Active')] as $label): ?>
+                            <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml($label) ?></th>
+                        <?php endforeach; ?>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($impact['samples'] as $row): ?>
+                        <tr>
+                            <td><?= $escaper->escapeHtml($row['sku']) ?></td>
+                            <td><?= $escaper->escapeHtml($block->actionLabel($row['before'])) ?></td>
+                            <td><?= $escaper->escapeHtml($block->actionLabel($row['after'])) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </section>
+<?php endif; ?>
+<?php if ($matrix !== null): ?>
+    <section id="kcp-results" class="kcp-section">
+        <h2><?= $escaper->escapeHtml(__('Store View and Customer Group Matrix for %1', $scenario['sku'])) ?></h2>
+        <div class="kcp-table-wrap">
+            <table class="data-grid">
+                <thead>
+                <tr>
+                    <?php foreach ([__('Store View'), __('Customer Group'), __('Outcome')] as $label): ?>
+                        <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml($label) ?></th>
+                    <?php endforeach; ?>
+                </tr>
+                </thead>
+                <tbody>
+                <?php if (!$matrix): ?>
+                    <tr class="data-grid-tr-no-data"><td colspan="3"><?= $escaper->escapeHtml(__('No store view and customer group combinations were found.')) ?></td></tr>
+                <?php endif; ?>
+                <?php foreach ($matrix as $row): ?>
+                    <tr>
+                        <td><?= $escaper->escapeHtml($block->storeLabel((int)$row['store_id'])) ?></td>
+                        <td><?= $escaper->escapeHtml($block->groupLabel((int)$row['group_id'])) ?></td>
+                        <td><?= $escaper->escapeHtml($block->outcome($row)) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </section>
+<?php endif; ?>
+<?php if (!$embedded): ?>
+    </div>
+<?php endif; ?>

@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="kramkit_catalog_permission_rule" resource="default" engine="innodb" comment="KramKit Catalog Permission Rules">
+        <column xsi:type="int" name="rule_id" unsigned="true" nullable="false" identity="true" comment="Rule ID"/>
+        <column xsi:type="int" name="version" unsigned="true" nullable="false" default="1" comment="Edit Version"/>
+        <column xsi:type="varchar" name="name" length="150" nullable="false" comment="Admin Name"/>
+        <column xsi:type="varchar" name="status" length="12" nullable="false" default="draft" comment="Status"/>
+        <column xsi:type="int" name="priority" unsigned="true" nullable="false" default="100" comment="Priority"/>
+        <column xsi:type="mediumtext" name="definition" nullable="false" comment="Scope, Target and Action"/>
+        <column xsi:type="varchar" name="external_id" length="96" nullable="true" comment="External Rule Reference"/>
+        <constraint xsi:type="unique" referenceId="KRAMKIT_CATALOG_PERMISSION_RULE_EXTERNAL_ID"><column name="external_id"/></constraint>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="rule_id"/></constraint>
+    </table>
+    <table name="kramkit_catalog_permission_history" resource="default" engine="innodb" comment="Catalog Permissions History">
+        <column xsi:type="int" name="history_id" unsigned="true" identity="true" nullable="false" comment="History Id"/>
+        <column xsi:type="int" name="rule_id" unsigned="true" nullable="false" comment="Rule Id"/>
+        <column xsi:type="varchar" name="event" length="16" nullable="false" comment="Event"/>
+        <column xsi:type="varchar" name="actor" length="64" nullable="false" comment="Actor"/>
+        <column xsi:type="int" name="version" unsigned="true" nullable="false" comment="Version"/>
+        <column xsi:type="varchar" name="name" length="150" nullable="false" comment="Name"/>
+        <column xsi:type="mediumtext" name="snapshot" nullable="false" comment="Snapshot"/>
+        <column xsi:type="timestamp" name="created_at" default="CURRENT_TIMESTAMP" on_update="false" nullable="false" comment="Created At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="history_id"/></constraint>
+    </table>
+    <table name="kramkit_catalog_permission_member" resource="default" engine="innodb" comment="Catalog Permissions Member">
+        <column xsi:type="int" name="website_id" unsigned="true" nullable="false" comment="Website Id"/>
+        <column xsi:type="int" name="customer_id" unsigned="true" nullable="false" comment="Customer Id"/>
+        <column xsi:type="varchar" name="company" length="64" nullable="false" comment="Company"/>
+        <column xsi:type="varchar" name="role" length="64" nullable="false" comment="Role"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="website_id"/><column name="customer_id"/></constraint>
+    </table>
+    <table name="kramkit_catalog_permission_check" resource="default" engine="innodb" comment="Catalog Permissions Check">
+        <column xsi:type="int" name="check_id" unsigned="true" identity="true" nullable="false" comment="Check Id"/>
+        <column xsi:type="int" name="store_id" unsigned="true" nullable="false" comment="Store Id"/>
+        <column xsi:type="int" name="group_id" unsigned="true" nullable="false" comment="Group Id"/>
+        <column xsi:type="int" name="customer_id" unsigned="true" nullable="false" comment="Customer Id"/>
+        <column xsi:type="varchar" name="sku" length="64" nullable="false" comment="Sku"/>
+        <column xsi:type="varchar" name="expected" length="12" nullable="false" comment="Expected"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="check_id"/></constraint>
+    </table>
+    <table name="kramkit_catalog_permission_index" resource="default" engine="innodb" comment="Catalog Permissions Index">
+        <column xsi:type="int" name="rule_id" unsigned="true" nullable="false" comment="Rule Id"/>
+        <column xsi:type="int" name="store_id" unsigned="true" nullable="false" comment="Store Id"/>
+        <column xsi:type="int" name="version" unsigned="true" nullable="false" comment="Version"/>
+        <column xsi:type="int" name="epoch" unsigned="true" nullable="false" comment="Epoch"/>
+        <column xsi:type="mediumtext" name="targets" nullable="false" comment="Targets"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="rule_id"/><column name="store_id"/></constraint>
+    </table>
+    <table name="kramkit_catalog_permission_state" resource="default" engine="innodb" comment="Catalog Permissions State">
+        <column xsi:type="int" name="scope_id" unsigned="true" nullable="false" comment="Scope Id"/>
+        <column xsi:type="int" name="epoch" unsigned="true" nullable="false" comment="Epoch"/>
+        <column xsi:type="varchar" name="boundary" length="64" nullable="false" comment="Boundary"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="scope_id"/></constraint>
+    </table>
+    <table name="kramkit_catalog_permission_refresh" resource="default" engine="innodb" comment="Pending Catalog Permission Cache Refresh">
+        <column xsi:type="int" name="refresh_id" unsigned="true" nullable="false" identity="true" comment="Refresh ID"/>
+        <column xsi:type="text" name="stores" nullable="false" comment="Affected Store Views"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="refresh_id"/></constraint>
+    </table>
+</schema>

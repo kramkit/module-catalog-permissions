@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="kramkit_catalog_permissions_assets"/>
+    <body>
+        <referenceContainer name="content">
+            <block class="KramKit\CatalogPermissions\Block\Adminhtml\Workspace"
+                   name="kramkit.catalog.permissions.history" template="KramKit_CatalogPermissions::rule/history.phtml"/>
+        </referenceContainer>
+    </body>
+</page>

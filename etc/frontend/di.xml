@@ -1,0 +1,94 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Catalog\Model\ResourceModel\Product\Collection">
+        <plugin name="kramkit_cp_catalog_model_resourcemodel_product_collection" type="KramKit\CatalogPermissions\Plugin\CollectionFilter" sortOrder="10"/>
+        <plugin name="kramkit_cp_collection_prices" type="KramKit\CatalogPermissions\Plugin\Display\PriceFlag" sortOrder="20"/>
+    </type>
+    <type name="Magento\Catalog\Api\ProductRepositoryInterface">
+        <plugin name="kramkit_cp_product_prices" type="KramKit\CatalogPermissions\Plugin\Display\PriceFlag" sortOrder="20"/>
+    </type>
+    <type name="Magento\Catalog\Model\ResourceModel\Category\Collection">
+        <plugin name="kramkit_cp_catalog_model_resourcemodel_category_collection" type="KramKit\CatalogPermissions\Plugin\CollectionFilter" sortOrder="10"/>
+    </type>
+    <type name="Magento\Elasticsearch\ElasticAdapter\SearchAdapter\Mapper">
+        <plugin name="kramkit_cp_elasticsearch_elasticadapter_searchadapter_mapper" type="KramKit\CatalogPermissions\Plugin\SearchFilter" sortOrder="10"/>
+    </type>
+    <type name="Magento\Catalog\Helper\Category">
+        <plugin name="kramkit_cp_catalog_helper_category" type="KramKit\CatalogPermissions\Plugin\Visibility" sortOrder="10"/>
+    </type>
+    <type name="Magento\Catalog\Helper\Product">
+        <plugin name="kramkit_cp_catalog_helper_product" type="KramKit\CatalogPermissions\Plugin\Visibility" sortOrder="10"/>
+    </type>
+    <type name="Magento\Framework\App\PageCache\IdentifierInterface">
+        <plugin name="kramkit_cp_framework_app_pagecache_identifierinterface" type="KramKit\CatalogPermissions\Plugin\CacheVariation" sortOrder="10"/>
+    </type>
+    <type name="Magento\Framework\View\Element\AbstractBlock">
+        <plugin name="kramkit_cp_framework_view_element_abstractblock" type="KramKit\CatalogPermissions\Plugin\CacheVariation" sortOrder="10"/>
+    </type>
+    <type name="Magento\Framework\Pricing\Render">
+        <plugin name="kramkit_cp_framework_pricing_render" type="KramKit\CatalogPermissions\Plugin\Display\Price" sortOrder="10"/>
+    </type>
+    <type name="Magento\Catalog\Block\Product\Price">
+        <plugin name="kramkit_cp_catalog_block_product_price" type="KramKit\CatalogPermissions\Plugin\Display\LegacyPrice" sortOrder="10"/>
+    </type>
+    <type name="Magento\Catalog\Model\Product">
+        <plugin name="kramkit_cp_catalog_model_product" type="KramKit\CatalogPermissions\Plugin\Display\Purchasing" sortOrder="10"/>
+    </type>
+    <type name="Magento\Framework\View\Layout">
+        <plugin name="kramkit_cp_framework_view_layout" type="KramKit\CatalogPermissions\Plugin\Display\ProductLayout" sortOrder="10"/>
+    </type>
+    <type name="Magento\Swatches\Block\Product\Renderer\Configurable">
+        <plugin name="kramkit_cp_swatches_block_product_renderer_configurable" type="KramKit\CatalogPermissions\Plugin\Display\ProductBlocks" sortOrder="10"/>
+    </type>
+    <type name="Magento\Catalog\Block\Widget\RecentlyViewed">
+        <plugin name="kramkit_cp_catalog_block_widget_recentlyviewed" type="KramKit\CatalogPermissions\Plugin\Display\ProductBlocks" sortOrder="10"/>
+    </type>
+    <type name="Magento\Catalog\Block\Widget\RecentlyCompared">
+        <plugin name="kramkit_cp_catalog_block_widget_recentlycompared" type="KramKit\CatalogPermissions\Plugin\Display\ProductBlocks" sortOrder="10"/>
+    </type>
+    <type name="Magento\Wishlist\Block\Customer\Wishlist\Button">
+        <plugin name="kramkit_cp_wishlist_block_customer_wishlist_button" type="KramKit\CatalogPermissions\Plugin\Display\ProductBlocks" sortOrder="10"/>
+    </type>
+    <type name="Magento\Catalog\Block\Product\View\Attributes">
+        <plugin name="kramkit_cp_catalog_block_product_view_attributes" type="KramKit\CatalogPermissions\Plugin\Display\PriceAttributes" sortOrder="10"/>
+    </type>
+    <type name="Magento\Catalog\Block\Product\Compare\ListCompare">
+        <plugin name="kramkit_cp_catalog_block_product_compare_listcompare" type="KramKit\CatalogPermissions\Plugin\Display\PriceAttributes" sortOrder="10"/>
+    </type>
+    <type name="Hyva\Theme\ViewModel\ProductListItem">
+        <plugin name="kramkit_cp_hyva_theme_viewmodel_productlistitem" type="KramKit\CatalogPermissions\Plugin\Display\HyvaItemCache" sortOrder="10"/>
+    </type>
+    <type name="Magento\Catalog\Model\Layer\FilterList">
+        <plugin name="kramkit_cp_catalog_model_layer_filterlist" type="KramKit\CatalogPermissions\Plugin\PriceNavigation" sortOrder="10"/>
+    </type>
+    <type name="Magento\Catalog\Controller\Category\View">
+        <plugin name="kramkit_cp_category_page" type="KramKit\CatalogPermissions\Plugin\CategoryPage" sortOrder="-10"/>
+    </type>
+    <type name="Magento\Catalog\Block\Product\ProductList\Toolbar">
+        <plugin name="kramkit_cp_sort" type="KramKit\CatalogPermissions\Plugin\PriceNavigation" sortOrder="10"/>
+    </type>
+    <type name="Magento\Quote\Model\QuoteRepository\LoadHandler">
+        <plugin name="kramkit_cp_active_cart" type="KramKit\CatalogPermissions\Plugin\ActiveCart" sortOrder="10"/>
+    </type>
+    <type name="Magento\Framework\App\Response\Http">
+        <plugin name="kramkit_permissions_private_response" type="KramKit\CatalogPermissions\Plugin\PrivateResponse" sortOrder="999"/>
+    </type>
+    <type name="Smile\ElasticsuiteCore\Search\Adapter\Elasticsuite\Request\Mapper">
+        <plugin name="kramkit_permissions_elasticsuite" type="KramKit\CatalogPermissions\Plugin\SearchFilter" sortOrder="50"/>
+    </type>
+    <type name="Magento\ConfigurableProduct\Block\Product\View\Type\Configurable">
+        <plugin name="kramkit_permissions_selectable_variants" type="KramKit\CatalogPermissions\Plugin\Display\Variants"/>
+    </type>
+    <type name="Magento\Catalog\Controller\Product\View">
+        <plugin name="kramkit_permissions_product_redirect" type="KramKit\CatalogPermissions\Plugin\ProductRedirect" sortOrder="-50"/>
+    </type>
+    <type name="Hyva\Checkout\Model\Magewire\Payment\PlaceOrderServiceInterface">
+        <plugin name="kramkit_permissions_hyva_checkout" type="KramKit\CatalogPermissions\Plugin\HyvaCheckout" sortOrder="-50"/>
+    </type>
+    <type name="Magento\Framework\App\FrontControllerInterface">
+        <plugin name="kramkit_permissions_private_store" type="KramKit\CatalogPermissions\Plugin\PrivateStore" sortOrder="-20"/>
+    </type>
+    <type name="Magento\Wishlist\Model\ResourceModel\Item\Collection">
+        <plugin name="kramkit_permissions_wishlist_items" type="KramKit\CatalogPermissions\Plugin\CollectionFilter" sortOrder="10"/>
+    </type>
+</config>

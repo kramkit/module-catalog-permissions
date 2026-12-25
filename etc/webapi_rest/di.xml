@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="KramKit\CatalogPermissions\Model\Access">
+        <arguments>
+            <argument name="api" xsi:type="boolean">true</argument>
+        </arguments>
+    </type>
+    <type name="Magento\Catalog\Model\ResourceModel\Product\Collection">
+        <plugin name="kramkit_cp_catalog_model_resourcemodel_product_collection" type="KramKit\CatalogPermissions\Plugin\CollectionFilter" sortOrder="10"/>
+    </type>
+    <type name="Magento\Catalog\Model\ResourceModel\Category\Collection">
+        <plugin name="kramkit_cp_catalog_model_resourcemodel_category_collection" type="KramKit\CatalogPermissions\Plugin\CollectionFilter" sortOrder="10"/>
+    </type>
+    <type name="Magento\Elasticsearch\ElasticAdapter\SearchAdapter\Mapper">
+        <plugin name="kramkit_cp_elasticsearch_elasticadapter_searchadapter_mapper" type="KramKit\CatalogPermissions\Plugin\SearchFilter" sortOrder="10"/>
+    </type>
+    <type name="Magento\Catalog\Api\CategoryRepositoryInterface">
+        <plugin name="kramkit_cp_catalog_api_categoryrepositoryinterface" type="KramKit\CatalogPermissions\Plugin\ApiCatalog" sortOrder="10"/>
+    </type>
+    <type name="Magento\Catalog\Api\ProductRepositoryInterface">
+        <plugin name="kramkit_cp_catalog_api_productrepositoryinterface" type="KramKit\CatalogPermissions\Plugin\ApiCatalog" sortOrder="10"/>
+    </type>
+    <type name="Magento\Catalog\Api\CategoryManagementInterface">
+        <plugin name="kramkit_cp_catalog_api_categorymanagementinterface" type="KramKit\CatalogPermissions\Plugin\ApiCatalog" sortOrder="10"/>
+    </type>
+    <type name="Magento\Catalog\Api\ProductRenderListInterface">
+        <plugin name="kramkit_cp_catalog_api_productrenderlistinterface" type="KramKit\CatalogPermissions\Plugin\RenderScope" sortOrder="10"/>
+    </type>
+    <type name="KramKit\CatalogPermissions\Plugin\ActiveCart">
+        <arguments>
+            <argument name="addresses" xsi:type="object">KramKit\CatalogPermissions\Plugin\CartAddresses</argument>
+        </arguments>
+    </type>
+    <type name="Magento\Customer\Api\AccountManagementInterface">
+        <plugin name="kramkit_permissions_cart_addresses" type="KramKit\CatalogPermissions\Plugin\CartAddresses" sortOrder="900"/>
+    </type>
+    <type name="Magento\Quote\Model\QuoteRepository\LoadHandler">
+        <plugin name="kramkit_cp_active_cart" type="KramKit\CatalogPermissions\Plugin\ActiveCart" sortOrder="10"/>
+    </type>
+    <type name="Magento\Framework\App\Response\Http">
+        <plugin name="kramkit_permissions_private_response" type="KramKit\CatalogPermissions\Plugin\PrivateResponse" sortOrder="999"/>
+    </type>
+    <type name="Smile\ElasticsuiteCore\Search\Adapter\Elasticsuite\Request\Mapper">
+        <plugin name="kramkit_permissions_elasticsuite" type="KramKit\CatalogPermissions\Plugin\SearchFilter" sortOrder="50"/>
+    </type>
+    <type name="Magento\Wishlist\Model\ResourceModel\Item\Collection">
+        <plugin name="kramkit_permissions_wishlist_items" type="KramKit\CatalogPermissions\Plugin\CollectionFilter" sortOrder="10"/>
+    </type>
+</config>

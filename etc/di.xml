@@ -1,0 +1,106 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Framework\Console\CommandList">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="kramkit_permissions_verify" xsi:type="object">KramKit\CatalogPermissions\Console\Maintain</item>
+                <item name="kramkit_permissions_explain" xsi:type="object">KramKit\CatalogPermissions\Console\Explain</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="KramKit\CatalogPermissions\Model\Policies">
+        <arguments>
+            <argument name="runtime" xsi:type="object">KramKit\CatalogPermissions\Model\RuntimeRules</argument>
+        </arguments>
+    </type>
+    <type name="KramKit\CatalogPermissions\Model\Access">
+        <arguments>
+            <argument name="session" xsi:type="object">Magento\Customer\Model\Session\Proxy</argument>
+            <argument name="user" xsi:type="object">Magento\Authorization\Model\UserContextInterface\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Magento\Quote\Model\Quote">
+        <plugin name="kramkit_permissions_quote" type="KramKit\CatalogPermissions\Plugin\PurchaseGuard" sortOrder="5"/>
+    </type>
+    <type name="Magento\Quote\Model\QuoteManagement">
+        <plugin name="kramkit_permissions_submit" type="KramKit\CatalogPermissions\Plugin\PurchaseGuard" sortOrder="5"/>
+    </type>
+    <type name="Magento\Quote\Model\Quote\Item\CartItemPersister">
+        <plugin name="kramkit_permissions_cart_item" type="KramKit\CatalogPermissions\Plugin\CartUpdate" sortOrder="5"/>
+    </type>
+    <type name="Magento\Sales\Api\OrderManagementInterface">
+        <plugin name="kramkit_permissions_place" type="KramKit\CatalogPermissions\Plugin\PurchaseGuard" sortOrder="-100"/>
+    </type>
+    <type name="Magento\Sitemap\Model\Sitemap">
+        <plugin name="kramkit_cp_sitemap_publication" type="KramKit\CatalogPermissions\Plugin\PublicOutput\SitemapPublication" sortOrder="0"/>
+    </type>
+    <type name="Magento\Sitemap\Model\ResourceModel\Catalog\Category">
+        <plugin name="kramkit_cp_sitemap_catalog" type="KramKit\CatalogPermissions\Plugin\PublicOutput\SitemapCatalog" sortOrder="30"/>
+    </type>
+    <type name="Magento\Sitemap\Model\ResourceModel\Catalog\Product">
+        <plugin name="kramkit_cp_sitemap_catalog" type="KramKit\CatalogPermissions\Plugin\PublicOutput\SitemapCatalog" sortOrder="30"/>
+    </type>
+    <type name="Magento\Sitemap\Model\ResourceModel\Catalog\Batch\Product">
+        <plugin name="kramkit_cp_sitemap_catalog" type="KramKit\CatalogPermissions\Plugin\PublicOutput\SitemapCatalog" sortOrder="30"/>
+    </type>
+    <type name="KramKit\ProductFeed\Model\Analysis">
+        <plugin name="kramkit_cp_guest_feed" type="KramKit\CatalogPermissions\Plugin\PublicOutput\Feed"/>
+    </type>
+    <type name="KramKit\ProductFeed\Model\Artifacts">
+        <plugin name="kramkit_cp_guest_feed" type="KramKit\CatalogPermissions\Plugin\PublicOutput\Feed"/>
+    </type>
+    <type name="KramKit\SeoSuite\Model\Sitemap\Listing">
+        <plugin name="kramkit_cp_seo_collection" type="KramKit\CatalogPermissions\Plugin\PublicOutput\SeoCollection"/>
+    </type>
+    <type name="KramKit\SeoSuite\Model\Llms\Collector">
+        <plugin name="kramkit_cp_seo_collection" type="KramKit\CatalogPermissions\Plugin\PublicOutput\SeoCollection"/>
+    </type>
+    <type name="KramKit\SeoSuite\Model\Llms\Settings">
+        <plugin name="kramkit_cp_llms_fingerprint" type="KramKit\CatalogPermissions\Plugin\PublicOutput\LlmsFingerprint"/>
+    </type>
+    <type name="KramKit\SeoSuite\Model\Sitemap\Publication">
+        <plugin name="kramkit_cp_sitemap_publication" type="KramKit\CatalogPermissions\Plugin\PublicOutput\SitemapPublication"/>
+    </type>
+    <type name="KramKit\SeoSuite\Model\Sitemap\XmlEligibility">
+        <plugin name="kramkit_cp_seo_links" type="KramKit\CatalogPermissions\Plugin\PublicOutput\SeoLinks"/>
+    </type>
+    <type name="KramKit\SeoSuite\Model\Sitemap\ManualLinks">
+        <plugin name="kramkit_cp_seo_links" type="KramKit\CatalogPermissions\Plugin\PublicOutput\SeoLinks"/>
+    </type>
+    <type name="KramKit\SeoSuite\Model\Page\Alternates">
+        <arguments>
+            <argument name="publicCatalog" xsi:type="array">
+                <item name="links" xsi:type="object">KramKit\CatalogPermissions\Plugin\PublicOutput\SeoLinks</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="KramKit\SeoSuite\Model\Page\ProductGraph">
+        <arguments>
+            <argument name="publicCatalog" xsi:type="array">
+                <item name="policy" xsi:type="object">KramKit\CatalogPermissions\Model\PublicOutput\GuestCatalog</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="KramKit\SeoSuite\Model\Page\Markup">
+        <arguments>
+            <argument name="publicCatalog" xsi:type="array">
+                <item name="policy" xsi:type="object">KramKit\CatalogPermissions\Model\PublicOutput\GuestCatalog</item>
+                <item name="urls" xsi:type="object">KramKit\CatalogPermissions\Model\PublicOutput\GuestUrls</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <preference for="KramKit\CatalogPermissions\Api\RuleManagementInterface" type="KramKit\CatalogPermissions\Model\Api\RuleManagement"/>
+    <preference for="KramKit\CatalogPermissions\Api\MembershipManagementInterface" type="KramKit\CatalogPermissions\Model\Api\MembershipManagement"/>
+    <preference for="KramKit\CatalogPermissions\Api\Data\RuleInterface" type="KramKit\CatalogPermissions\Model\Api\Data\Rule"/>
+    <preference for="KramKit\CatalogPermissions\Api\Data\MembershipInterface" type="KramKit\CatalogPermissions\Model\Api\Data\Membership"/>
+    <type name="KramKit\CatalogPermissions\Model\History">
+        <arguments>
+            <argument name="user" xsi:type="object">Magento\Authorization\Model\UserContextInterface\Proxy</argument>
+        </arguments>
+    </type>
+    <preference for="KramKit\CatalogPermissions\Api\BuyerContextInterface" type="KramKit\CatalogPermissions\Model\Access"/>
+    <type name="Magento\Catalog\Model\Product\Action">
+        <plugin name="kramkit_permissions_bulk_attributes" type="KramKit\CatalogPermissions\Model\CatalogChanged"/>
+    </type>
+</config>

@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="kramkit_catalogpermissions" translate="label" sortOrder="945" showInDefault="1" showInWebsite="1" showInStore="1">
+            <label>B2B Catalog Permissions</label>
+            <tab>catalog</tab>
+            <resource>KramKit_CatalogPermissions::config</resource>
+            <group id="kramkit_catalogpermissions" translate="label" type="text" sortOrder="955" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>KramKit B2B Catalog Permissions</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Enforce Active Rules</label>
+                    <config_path>catalog/kramkit_catalogpermissions/enabled</config_path>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Manage rules in Catalog → Catalog Permissions. Turning this off restores native catalog access for this scope.</comment>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

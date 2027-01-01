@@ -1,5 +1,7 @@
 # KramKit B2B Catalog Permissions
 
+> [Guide](https://kramkit.com/extensions/catalog-permissions/#guide-2.0.3) · [Screenshots](https://kramkit.com/extensions/catalog-permissions/#extension-screenshots-title) · [Installation](https://kramkit.com/extensions/catalog-permissions/#installation) · [Check compatibility](https://kramkit.com/tools/compatibility/) · [Request a free assessment](https://kramkit.com/assessment/?service=install&module=catalog-permissions)
+
 **Version 2.0.3 · Magento Open Source · MIT**
 
 Reserve a catalog branch for wholesale buyers, ask guests to sign in to see prices or temporarily stop purchases without changing stock. Manage rules in **Catalog → Catalog Permissions**. A new installation contains no rules. All features run locally. No external account, tracking code or license key is required.
